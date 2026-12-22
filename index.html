@@ -197,9 +197,9 @@
       var systolicQuantity = systolicPanelQuantity || quantityFrom(systolic);
       var diastolicQuantity = diastolicPanelQuantity || quantityFrom(diastolic);
 
-      setResult("height", quantityFrom(height), resultDate(height));
-      setResult("hdl", quantityFrom(hdl), resultDate(hdl));
-      setResult("ldl", quantityFrom(ldl), resultDate(ldl));
+      setResult("height", quantityFrom(height), resultDate(height), true);
+      setResult("hdl", quantityFrom(hdl), resultDate(hdl), true);
+      setResult("ldl", quantityFrom(ldl), resultDate(ldl), true);
       document.getElementById("blood-pressure-value").textContent = formatBloodPressure(systolicQuantity, diastolicQuantity);
       var systolicDate = systolicPanelQuantity && resultDate(pressurePanel) ? resultDate(pressurePanel) : resultDate(systolic);
       var diastolicDate = diastolicPanelQuantity && resultDate(pressurePanel) ? resultDate(pressurePanel) : resultDate(diastolic);
@@ -268,11 +268,14 @@
       return resource && resource.valueQuantity && resource.valueQuantity.value != null ? resource.valueQuantity : null;
     }
 
-    // This reads a FHIR Quantity value and unit; the student should see both together or “Not recorded” when the value is missing.
-    function formatQuantity(quantity) {
+    // This reads a FHIR Quantity value and unit; the student should see both together, with two decimal places for height and cholesterol.
+    function formatQuantity(quantity, twoDecimals) {
       if (!quantity || quantity.value == null) return "Not recorded";
       var unit = quantity.unit || quantity.code || "";
-      return String(quantity.value) + (unit ? " " + unit : "");
+      var value = twoDecimals
+        ? new Intl.NumberFormat("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(quantity.value))
+        : String(quantity.value);
+      return value + (unit ? " " + unit : "");
     }
 
     // This reads systolic and diastolic valueQuantity values and units; the student should see blood pressure in systolic/diastolic order.
@@ -292,8 +295,8 @@
     }
 
     // This reads the selected quantity and date and updates one result row; the student should see the number, unit, and date when available.
-    function setResult(id, quantity, dateValue) {
-      document.getElementById(id + "-value").textContent = formatQuantity(quantity);
+    function setResult(id, quantity, dateValue, twoDecimals) {
+      document.getElementById(id + "-value").textContent = formatQuantity(quantity, twoDecimals);
       setDateLabel(id, dateValue ? "Result date: " + formatDate(dateValue) : "");
     }
 
