@@ -120,6 +120,7 @@
     var signedOut = document.getElementById("signed-out");
     var record = document.getElementById("record");
     var errorBox = document.getElementById("error");
+    var clientReady = false;
 
     if (cameBackFromAuth) {
       signedOut.hidden = true;
@@ -128,6 +129,9 @@
 
     FHIR.oauth2.ready()
       .then(function (client) {
+        clientReady = true;
+        signedOut.hidden = true;
+        loading.hidden = false;
         return client.patient.read().then(function (patient) {
           showPatient(patient);
           return searchObservations(client, client.patient.id)
@@ -137,10 +141,12 @@
       })
       .catch(function () {
         loading.hidden = true;
-        if (cameBackFromAuth) {
+        if (cameBackFromAuth || clientReady) {
           signedOut.hidden = true;
           errorBox.hidden = false;
           errorBox.textContent = "We could not load your patient record. Please sign in again.";
+        } else {
+          signedOut.hidden = false;
         }
       });
 
