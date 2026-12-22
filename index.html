@@ -273,7 +273,7 @@
       if (!quantity || quantity.value == null) return "Not recorded";
       var unit = quantity.unit || quantity.code || "";
       var value = twoDecimals
-        ? new Intl.NumberFormat("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(quantity.value))
+        ? Number(quantity.value).toFixed(2)
         : String(quantity.value);
       return value + (unit ? " " + unit : "");
     }
